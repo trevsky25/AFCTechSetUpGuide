@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AFC · Account Access Setup for Andre</title>
+<meta name="description" content="A simple step-by-step guide for Andre: how to add Trevor as a member on Supabase, Netlify, and Resend so the AFC platform can go live." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e0f12;
+    --panel:#16181d;
+    --panel-2:#1c1f26;
+    --line:#2a2e37;
+    --line-soft:#23262e;
+    --gold:#c9a84c;
+    --gold-lt:#e9c46a;
+    --gold-dim:#9c8437;
+    --text:#e7e5df;
+    --muted:#9a9ba3;
+    --muted-2:#71737c;
+    --good:#5fbf7f;
+    --warn:#e0a83d;
+    --bad:#e0685f;
+    --blue:#6fa8dc;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(201,168,76,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(201,168,76,.06), transparent 55%),
+      var(--ink);
+    color:var(--text);
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px 90px}
+  a{color:var(--gold-lt);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---- header ---- */
+  header.hero{
+    padding:52px 22px 38px;
+    text-align:center;
+    border-bottom:1px solid var(--line-soft);
+    background:linear-gradient(180deg, rgba(201,168,76,.05), transparent);
+  }
+  .crest{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:62px;height:62px;border-radius:14px;margin-bottom:18px;
+    background:linear-gradient(145deg,var(--gold-lt),var(--gold-dim));
+    color:#1a1508;font-weight:800;font-size:25px;font-family:'Playfair Display',serif;
+    box-shadow:0 8px 30px rgba(201,168,76,.28), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .kicker{
+    font-size:12px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;margin:0 0 10px;
+  }
+  h1{
+    font-family:'Playfair Display',serif;font-weight:800;
+    font-size:clamp(29px,5vw,44px);line-height:1.08;margin:0 0 14px;
+    color:#fff;
+  }
+  .sub{color:var(--muted);max-width:600px;margin:0 auto;font-size:16px}
+  .meta-row{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .pill{
+    font-size:12.5px;padding:6px 13px;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:500;
+  }
+  .pill b{color:var(--text);font-weight:600}
+
+  /* ---- the email banner ---- */
+  .emailbar{
+    margin:30px 0 10px;border:1px solid var(--gold-dim);border-radius:16px;
+    background:linear-gradient(180deg, rgba(201,168,76,.10), var(--panel));
+    padding:20px 22px;text-align:center;
+  }
+  .emailbar .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+  .emailbar .addr{
+    font-family:'JetBrains Mono',monospace;font-size:clamp(18px,4vw,26px);color:#fff;font-weight:500;
+    display:inline-block;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:10px;padding:8px 18px;letter-spacing:.01em;
+  }
+  .emailbar .note{color:var(--muted);font-size:13.5px;margin-top:12px}
+
+  /* ---- intro / what this is ---- */
+  .lead{
+    margin:26px 0;border:1px solid var(--line-soft);border-radius:14px;background:var(--panel);
+    padding:20px 22px;font-size:15px;color:var(--text);
+  }
+  .lead p{margin:0 0 12px}
+  .lead p:last-child{margin-bottom:0}
+  .lead b{color:#fff}
+
+  /* ---- at a glance ---- */
+  .glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:8px 0 6px}
+  .gcard{
+    border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:16px 16px;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .gcard .gi{font-size:22px}
+  .gcard .gname{font-weight:700;color:#fff;font-size:15.5px;margin-top:2px}
+  .gcard .gwhat{color:var(--muted);font-size:13px}
+  .gcard .gtime{margin-top:6px;font-size:11.5px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+
+  /* ---- section ---- */
+  section{margin-top:46px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;border-bottom:1px solid var(--line-soft);padding-bottom:14px}
+  .sec-num{font-family:'Playfair Display',serif;font-size:32px;color:var(--gold);font-weight:700;line-height:1}
+  .sec-title{font-family:'Playfair Display',serif;font-size:24px;color:#fff;font-weight:700;margin:0}
+  .sec-intro{color:var(--muted);margin:14px 0 22px;font-size:15px;max-width:720px}
+
+  /* ---- service step card ---- */
+  .svc{border:1px solid var(--line-soft);border-radius:16px;background:var(--panel);margin-bottom:20px;overflow:hidden}
+  .svc-top{
+    padding:18px 22px;display:flex;align-items:center;gap:16px;
+    border-bottom:1px solid var(--line-soft);
+    background:linear-gradient(180deg, rgba(201,168,76,.045), transparent);
+  }
+  .svc-ic{
+    flex:none;width:44px;height:44px;border-radius:11px;background:var(--panel-2);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;
+  }
+  .svc-h{flex:1}
+  .svc-h h3{margin:0 0 2px;font-size:20px;color:#fff;font-weight:700}
+  .svc-h .tag{font-size:13px;color:var(--muted)}
+  .svc-time{font-size:11.5px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+  .svc-body{padding:20px 22px}
+
+  .stepline{margin:0 0 4px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  ol.steps{margin:8px 0 0;padding-left:0;list-style:none;counter-reset:s}
+  ol.steps>li{
+    position:relative;padding:0 0 16px 42px;margin:0;font-size:15px;
+    border-left:1px solid var(--line);margin-left:14px;
+  }
+  ol.steps>li:last-child{border-left:1px solid transparent;padding-bottom:0}
+  ol.steps>li::before{
+    counter-increment:s;content:counter(s);
+    position:absolute;left:-14px;top:-2px;width:28px;height:28px;border-radius:50%;
+    background:var(--panel-2);border:1px solid var(--gold-dim);color:var(--gold-lt);
+    font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+  }
+  ol.steps>li b{color:#fff}
+  ol.steps .sub{display:block;color:var(--muted);font-size:13.5px;margin-top:3px}
+
+  .path{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--panel-2);
+    border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--gold-lt);
+    white-space:nowrap;display:inline-block;
+  }
+  code.inl{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--gold-lt)}
+
+  .callout{border-radius:11px;padding:13px 15px;margin:16px 0 0;font-size:13.5px;border:1px solid;display:flex;gap:11px}
+  .callout .ic{font-size:15px;flex:none;line-height:1.5}
+  .callout.tip{background:rgba(95,191,127,.06);border-color:rgba(95,191,127,.28);color:#c4e8d1}
+  .callout.info{background:rgba(111,168,220,.06);border-color:rgba(111,168,220,.24);color:#cfe1f2}
+  .callout.warn{background:rgba(224,168,61,.07);border-color:rgba(224,168,61,.3);color:#f0d9a8}
+  .callout b{color:#fff}
+
+  .role{
+    display:inline-flex;align-items:center;gap:7px;margin-top:2px;
+    background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.3);border-radius:8px;
+    padding:4px 11px;font-size:13px;color:var(--gold-lt);font-weight:600;
+  }
+
+  /* ---- after / minor notes ---- */
+  .mini{border:1px solid var(--line-soft);border-radius:13px;background:var(--panel);padding:16px 18px;margin-bottom:14px}
+  .mini h4{margin:0 0 5px;font-size:15.5px;color:#fff;display:flex;align-items:center;gap:9px}
+  .mini h4 .mi{font-size:17px}
+  .mini p{margin:0;color:var(--muted);font-size:14px}
+  .mini p b{color:var(--gold-lt)}
+
+  footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--line-soft);text-align:center;color:var(--muted-2);font-size:13px}
+  footer b{color:var(--muted)}
+
+  @media (max-width:600px){
+    ol.steps>li{font-size:14.5px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="crest">AFC</div>
+  <p class="kicker">Account Access · Setup Guide</p>
+  <h1>Getting the AFC platform<br>onto your own accounts</h1>
+  <p class="sub">Andre, here's the short version of everything I need from you to move the site off my demo setup and launch it as AFC's own. Three quick invites. Each one takes about two minutes.</p>
+  <div class="meta-row">
+    <span class="pill">Prepared for <b>Andre Flores</b></span>
+    <span class="pill">From <b>Trevor</b></span>
+    <span class="pill"><b>3 invites</b> · ~6 minutes total</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- THE EMAIL -->
+  <div class="emailbar">
+    <div class="lbl">On every invite below, add this exact email</div>
+    <div class="addr">trevsky1@gmail.com</div>
+    <div class="note">That's me. Send every invitation to this address and I'll accept it and take it from there.</div>
+  </div>
+
+  <!-- WHAT THIS IS -->
+  <div class="lead">
+    <p>Right now the whole platform runs on <b>my</b> demo accounts. To go live as AFC's own business, the site needs to sit on accounts that <b>you own</b>. So we're setting up three services in your name, and you're adding me as a member on each so I can build them out and keep them running for you.</p>
+    <p><b>The important part:</b> AFC owns every account and the billing. I'm just a member you invite in. You stay the owner of everything, and you can remove me at any time. My side is wired up so once you send these invites, I do the technical work.</p>
+  </div>
+
+  <!-- AT A GLANCE -->
+  <div class="glance">
+    <div class="gcard">
+      <span class="gi">🗄️</span>
+      <span class="gname">1 · Supabase</span>
+      <span class="gwhat">The database. Every parent, booking, and coach record lives here.</span>
+      <span class="gtime">Invite me · ~2 min</span>
+    </div>
+    <div class="gcard">
+      <span class="gi">🌐</span>
+      <span class="gname">2 · Netlify</span>
+      <span class="gwhat">The web host. This is what actually serves the website to visitors.</span>
+      <span class="gtime">Invite me · ~2 min</span>
+    </div>
+    <div class="gcard">
+      <span class="gi">✉️</span>
+      <span class="gname">3 · Resend</span>
+      <span class="gwhat">Email. Sends welcome, booking, and report-card emails to parents.</span>
+      <span class="gtime">Invite me · ~2 min</span>
+    </div>
+  </div>
+
+  <!-- ============ SUPABASE ============ -->
+  <section id="supabase">
+    <div class="sec-head"><span class="sec-num">1</span><h2 class="sec-title">Supabase &mdash; the database</h2></div>
+    <p class="sec-intro">This is where all the real data lives: parent accounts, athletes, bookings, coaches, payments. Getting me in here first lets me set up the live database for AFC.</p>
+
+    <div class="svc">
+      <div class="svc-top">
+        <div class="svc-ic">🗄️</div>
+        <div class="svc-h"><h3>Supabase</h3><div class="tag">supabase.com</div></div>
+        <div class="svc-time">~2 min</div>
+      </div>
+      <div class="svc-body">
+        <div class="stepline">If AFC doesn't have a Supabase account yet</div>
+        <ol class="steps">
+          <li>Go to <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> and click <b>Sign up</b> (signing up with your Google account is easiest). It's free.
+            <span class="sub">When it asks you to create an <b>organization</b>, name it something like <b>Andre Flores Coaching</b>. You don't need to create a project &mdash; I'll do that once I'm in.</span>
+          </li>
+        </ol>
+        <div class="stepline" style="margin-top:18px">Then invite me</div>
+        <ol class="steps">
+          <li>Open your organization, then go to <span class="path">Settings</span> &rarr; <span class="path">Team</span> (some accounts label it <span class="path">Members</span>).</li>
+          <li>Click <b>Invite</b> (or "Invite member") and enter my email:
+            <span class="sub"><code class="inl">trevsky1@gmail.com</code></span>
+          </li>
+          <li>For the role, pick the highest one available so I can create the project and manage everything:
+            <span class="sub"><span class="role">Owner or Administrator</span></span>
+          </li>
+          <li>Send the invite. <b>That's your whole job here.</b></li>
+        </ol>
+        <div class="callout info"><span class="ic">💡</span><div>If you don't see a "Team" or "Members" area, click your organization name in the top-left, then the gear/<b>Settings</b> icon &mdash; the members list is inside there.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NETLIFY ============ -->
+  <section id="netlify">
+    <div class="sec-head"><span class="sec-num">2</span><h2 class="sec-title">Netlify &mdash; the web host</h2></div>
+    <p class="sec-intro">Netlify is what serves the website to the public. Adding me to an AFC-owned Netlify team lets me connect the site, plug in the settings, and later point <code class="inl">afsoccer.club</code> at it.</p>
+
+    <div class="svc">
+      <div class="svc-top">
+        <div class="svc-ic">🌐</div>
+        <div class="svc-h"><h3>Netlify</h3><div class="tag">netlify.com</div></div>
+        <div class="svc-time">~2 min</div>
+      </div>
+      <div class="svc-body">
+        <div class="stepline">If AFC doesn't have a Netlify account yet</div>
+        <ol class="steps">
+          <li>Go to <a href="https://www.netlify.com" target="_blank" rel="noopener">netlify.com</a> and click <b>Sign up</b> (Google account is easiest again). It's free.
+            <span class="sub">It will create a <b>team</b> for you automatically. If it asks you to name it, <b>Andre Flores Coaching</b> is perfect.</span>
+          </li>
+        </ol>
+        <div class="stepline" style="margin-top:18px">Then invite me</div>
+        <ol class="steps">
+          <li>Go to <span class="path">Team settings</span> &rarr; <span class="path">Members</span>.</li>
+          <li>Click <b>Invite members</b> and enter my email:
+            <span class="sub"><code class="inl">trevsky1@gmail.com</code></span>
+          </li>
+          <li>For the role, choose:
+            <span class="sub"><span class="role">Owner</span> &nbsp;so I can create the site and set it up fully.</span>
+          </li>
+          <li>Send it. Done.</li>
+        </ol>
+        <div class="callout tip"><span class="ic">✓</span><div>You may see me already on a team called "afcdemo" &mdash; that's my demo setup, separate from this. This new invite is for <b>your</b> AFC team, which becomes the real thing.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESEND ============ -->
+  <section id="resend">
+    <div class="sec-head"><span class="sec-num">3</span><h2 class="sec-title">Resend &mdash; email</h2></div>
+    <p class="sec-intro">Resend sends every automated email: the welcome note when a parent signs up, booking confirmations, and the Elite report-card alerts. Adding me here lets me switch real emails on for AFC.</p>
+
+    <div class="svc">
+      <div class="svc-top">
+        <div class="svc-ic">✉️</div>
+        <div class="svc-h"><h3>Resend</h3><div class="tag">resend.com</div></div>
+        <div class="svc-time">~2 min</div>
+      </div>
+      <div class="svc-body">
+        <div class="stepline">If AFC doesn't have a Resend account yet</div>
+        <ol class="steps">
+          <li>Go to <a href="https://resend.com" target="_blank" rel="noopener">resend.com</a> and click <b>Sign up</b>. Free to start.</li>
+        </ol>
+        <div class="stepline" style="margin-top:18px">Then invite me</div>
+        <ol class="steps">
+          <li>Go to <span class="path">Settings</span> &rarr; <span class="path">Team</span> (may be labeled <span class="path">Members</span>).</li>
+          <li>Click <b>Invite</b> and enter my email:
+            <span class="sub"><code class="inl">trevsky1@gmail.com</code></span>
+          </li>
+          <li>For the role, choose:
+            <span class="sub"><span class="role">Admin or Owner</span></span>
+          </li>
+          <li>Send it. That's the last invite.</li>
+        </ol>
+        <div class="callout info"><span class="ic">✉️</span><div>Later there's one small follow-up here &mdash; adding a few DNS records so emails come from <code class="inl">@afsoccer.club</code>. I'll walk you through that on a quick call; it's nothing you need to figure out now.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AFTER ============ -->
+  <section id="after">
+    <div class="sec-head"><span class="sec-num">✓</span><h2 class="sec-title">After you've sent the three invites</h2></div>
+    <p class="sec-intro">That's genuinely all I need from you to get moving. Here's what happens next so you know the shape of it.</p>
+
+    <div class="mini">
+      <h4><span class="mi">🚀</span> I take over the technical work</h4>
+      <p>Once I accept the invites, I set up the live database, connect the website, and move everything onto your accounts. You don't need to touch any of it.</p>
+    </div>
+    <div class="mini">
+      <h4><span class="mi">🔗</span> The one thing we'll do together</h4>
+      <p>Pointing your domain <b>afsoccer.club</b> at the new site, and the Resend email records, both need a couple of DNS entries at wherever the domain is registered. We'll knock that out together on a 15-minute call &mdash; I'll tell you exactly what to paste in.</p>
+    </div>
+    <div class="mini">
+      <h4><span class="mi">💳</span> A note on cost</h4>
+      <p>All three start on <b>free</b> plans and comfortably cover the launch. If traffic later needs a paid tier, I'll flag it before anything gets charged &mdash; and since the accounts are yours, any billing is under your control.</p>
+    </div>
+    <div class="mini">
+      <h4><span class="mi">🔒</span> You stay in control</h4>
+      <p>You own all three accounts. I'm just a member you invited. You can see who has access anytime, and remove me with one click if you ever want to.</p>
+    </div>
+  </section>
+
+  <!-- ============ RECAP EMAIL ============ -->
+  <div class="emailbar" style="margin-top:44px">
+    <div class="lbl">Reminder · the email to invite on all three</div>
+    <div class="addr">trevsky1@gmail.com</div>
+    <div class="note">Supabase &nbsp;·&nbsp; Netlify &nbsp;·&nbsp; Resend &mdash; same email each time. Text me once they're sent and I'll get started.</div>
+  </div>
+
+  <footer>
+    Account access setup for <b>Andre Flores Coaching</b><br>
+    Prepared by Trevor &middot; Foundation Athletics
+  </footer>
+
+</div>
+</body>
+</html>
